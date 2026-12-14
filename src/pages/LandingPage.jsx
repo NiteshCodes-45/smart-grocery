@@ -11,10 +11,12 @@ import "./LandingPage.css";
 import Footer from "./Footer";
 import HeroHeader from './Header';
 import company from "../../company.json";
+import { firebaseConfigured, firebaseConfigurationError } from '../config/firebaseConfig';
 
 export default function LandingPage() {
   const carouselImages = [screen1, screen2, screen3, screen4, screen5, screen6];
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [playStoreInstallRange, setPlayStoreInstallRange] = useState('');
   const touchStartX = useRef(null);
 
   useEffect(() => {
@@ -24,6 +26,32 @@ export default function LandingPage() {
 
     return () => clearInterval(interval);
   }, [carouselImages.length]);
+
+  useEffect(() => {
+    if (!firebaseConfigured) {
+      console.error(
+        firebaseConfigurationError || 'Firebase is unavailable; the public install range cannot be loaded.',
+      );
+      return undefined;
+    }
+
+    let active = true;
+
+    import('../services/publicProductMetrics')
+      .then(({ getPublicInstallRange }) => getPublicInstallRange())
+      .then((range) => {
+        if (active && range) {
+          setPlayStoreInstallRange(range);
+        }
+      })
+      .catch((error) => {
+        console.error('Unable to load the Smart Grocery Play Store install range.', error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleTouchStart = (event) => {
     touchStartX.current = event.touches[0].clientX;
@@ -49,25 +77,6 @@ export default function LandingPage() {
   return (
     <div className="landing-container">
       <div className="landing-content">
-        <aside className="launch-banner" aria-label="Latest release">
-          <div className="release-announcement-copy">
-            <strong>Smart Grocery v1.1.0 is here 🎉</strong>
-            <p>
-              Grocery shopping is now more visual and organized with grocery item
-              images, expanded categories, festival shopping support, and
-              improvements across the app.
-            </p>
-          </div>
-          <a
-            href={company.playStoreUrl}
-            className="launch-banner-link"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Update on Google Play
-          </a>
-        </aside>
-
         {/* ---------------- HERO Section ---------------- */}
         <section className="hero">
           <div className="hero-bg-decoration"></div>
@@ -109,6 +118,18 @@ export default function LandingPage() {
                   Explore Features
                 </a>
               </div>
+              {playStoreInstallRange && (
+                <a
+                  href={company.playStoreUrl}
+                  className="play-store-install-count"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Google Play's public download range; not a current-user count"
+                >
+                  <strong>{playStoreInstallRange}</strong>
+                  <span>downloads on Google Play</span>
+                </a>
+              )}
             </div>
 
             {/* RIGHT VISUAL */}

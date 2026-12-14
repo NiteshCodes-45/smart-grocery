@@ -26,6 +26,18 @@ Smart Grocery is a responsive landing website for a grocery planning and spendin
 
 ---
 
+## Google Play download range
+
+The landing page reads the manually maintained public download range from the
+`publicProductMetrics/smart-grocery` Firestore document in the Smart Grocery
+Firebase project. Configure the six `VITE_FIREBASE_*` values from
+`.env.example` in the local environment and the Smart Grocery Vercel project.
+
+The NitCrafted `/admin` page updates the `installRange` field. Configure those
+same Firebase values in the NitCrafted Vercel project and merge the Firestore
+security rule for this document from the NitCrafted website README into the
+existing rules. The range is hidden until a valid value is saved.
+
 ## Tech Stack
 
 - React 19 + Vite
